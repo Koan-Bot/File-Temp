@@ -136,6 +136,43 @@ that the file will not exist by the time the caller opens the filename.
 
 Filehandles returned by these functions support the seekable methods.
 
+=head2 Exports
+
+A plain C<use File::Temp;> (without an import list) will export the following
+symbols into your namespace:
+
+=over 4
+
+=item *
+
+B<POSIX functions>: C<tmpnam>, C<tmpfile>
+
+=item *
+
+B<mktemp family>: C<mktemp>, C<mkstemp>, C<mkstemps>, C<mkdtemp>
+
+=item *
+
+B<Seek constants>: C<SEEK_SET>, C<SEEK_CUR>, C<SEEK_END>
+
+=back
+
+For new code, the recommended interface is the object-oriented one (see
+L</"OBJECT-ORIENTED INTERFACE">) or an explicit import of C<tempfile> and
+C<tempdir>:
+
+    use File::Temp qw/ tempfile tempdir /;
+
+The following export tags are also available:
+
+    use File::Temp qw/ :POSIX /;       # tmpnam, tmpfile
+    use File::Temp qw/ :mktemp /;      # mktemp, mkstemp, mkstemps, mkdtemp
+    use File::Temp qw/ :seekable /;    # SEEK_SET, SEEK_CUR, SEEK_END
+
+The utility functions C<unlink0> and C<cleanup>, as well as C<tempfile> and
+C<tempdir>, are available for import on request but are not exported by
+default.
+
 =cut
 
 # Toolchain targets v5.8.1, but we'll try to support back to v5.6 anyway.
@@ -175,6 +212,20 @@ our $KEEP_ALL = 0;
 
 use Exporter 5.57 'import';   # 5.57 lets us import 'import'
 
+# Default exports (for backward compatibility with "use File::Temp;")
+
+our @EXPORT = qw{
+                 tmpnam
+                 tmpfile
+                 mktemp
+                 mkstemp
+                 mkstemps
+                 mkdtemp
+                 SEEK_SET
+                 SEEK_CUR
+                 SEEK_END
+             };
+
 # Export list - to allow fine tuning of export table
 
 our @EXPORT_OK = qw{
@@ -200,9 +251,6 @@ our %EXPORT_TAGS = (
                 'mktemp' => [qw/ mktemp mkstemp mkstemps mkdtemp/],
                 'seekable' => [qw/ SEEK_SET SEEK_CUR SEEK_END /],
                );
-
-# add contents of these tags to @EXPORT
-Exporter::export_tags('POSIX','mktemp','seekable');
 
 # This is a list of characters that can be used in random filenames
 
